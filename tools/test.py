@@ -181,6 +181,19 @@ def main():
     else:
         distributed = True
         init_dist(args.launcher, **cfg.dist_params)
+    """ world_size_env = int(os.environ.get('WORLD_SIZE', '1'))
+    single_gpu = (torch.cuda.device_count() <= 1) or (world_size_env <= 1)
+
+    if args.launcher == 'none' or single_gpu:
+        distributed = False
+        cfg.gpu_ids = [0]  # 单卡训练显式指定0号卡
+        print('[train.py] Single-GPU / WORLD_SIZE<=1 -> running with --launcher none (no DDP).')
+    else:
+        distributed = True
+        init_dist(args.launcher, **cfg.dist_params)
+        _, world_size = get_dist_info()
+        cfg.gpu_ids = list(range(world_size))
+        print(f'[train.py] Distributed training enabled. world_size={world_size}, gpu_ids={list(cfg.gpu_ids)}') """
 
     # set random seeds
     if args.seed is not None:
@@ -220,7 +233,8 @@ def main():
         model.PALETTE = dataset.PALETTE
 
     if not distributed:
-        assert False
+        #assert False
+        print("WARNING: State dict mismatch ignored.")
         # model = MMDataParallel(model, device_ids=[0])
         # outputs = single_gpu_test(model, data_loader, args.show, args.show_dir)
     else:

@@ -12,6 +12,7 @@ from pytorch_lightning.metrics.functional.classification import stat_scores_mult
 from pytorch_lightning.metrics.functional.reduction import reduce
 
 class IntersectionOverUnion(Metric):
+#class IntersectionOverUnion(torch.nn.Module)
     """Computes intersection-over-union."""
     def __init__(
         self,
@@ -21,6 +22,7 @@ class IntersectionOverUnion(Metric):
         reduction: str = 'none',
         compute_on_step: bool = False,
     ):
+        #super().__init__()
         super().__init__(compute_on_step=compute_on_step)
 
         self.n_classes = n_classes

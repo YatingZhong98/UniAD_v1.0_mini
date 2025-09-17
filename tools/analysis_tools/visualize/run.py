@@ -290,10 +290,10 @@ def main(args):
         with_pred_traj=True,
         show_gt_boxes=False,
         show_lidar=False,
-        show_command=True,
+        show_command=False,#原来是 True
         show_hd_map=False,
-        show_sdc_car=True,
-        show_legend=True,
+        show_sdc_car=False,#原来是 True
+        show_legend=False,#原来是 True
         show_sdc_traj=False
     )
 

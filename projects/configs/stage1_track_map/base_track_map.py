@@ -46,7 +46,7 @@ _dim_half_ = _pos_dim_
 canvas_size = (bev_h_, bev_w_)
 
 # NOTE: You can change queue_length from 5 to 3 to save GPU memory, but at risk of performance drop.
-queue_length = 5  # each sequence contains `queue_length` frames.
+queue_length = 3  # each sequence contains `queue_length` frames.原来是5
 
 ### traj prediction args ###
 predict_steps = 12
@@ -368,7 +368,7 @@ ann_file_test=info_root + f"nuscenes_infos_temporal_val.pkl"
 
 
 train_pipeline = [
-    dict(type="LoadMultiViewImageFromFilesInCeph", to_float32=True, file_client_args=file_client_args, img_root=data_root),
+    dict(type="LoadMultiViewImageFromFilesInCeph", to_float32=True, file_client_args=file_client_args, img_root=""), # img_root=data_root for v1.0-train/val, img_root="" for v1.0-mini
     dict(type="PhotoMetricDistortionMultiViewImage"),
     dict(
         type="LoadAnnotations3D_E2E",
@@ -482,7 +482,7 @@ test_pipeline = [
 ]
 data = dict(
     samples_per_gpu=1,
-    workers_per_gpu=8,
+    workers_per_gpu=0,#原来是8
     train=dict(
         type=dataset_type,
         file_client_args=file_client_args,
@@ -573,7 +573,7 @@ lr_config = dict(
     warmup_ratio=1.0 / 3,
     min_lr_ratio=1e-3,
 )
-total_epochs = 6
+total_epochs = 2 #原来是6
 evaluation = dict(
     interval=6,
     pipeline=test_pipeline,

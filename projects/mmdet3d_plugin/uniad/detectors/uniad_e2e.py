@@ -178,8 +178,8 @@ class UniAD(UniADTrack):
             losses_seg, outs_seg = self.seg_head.forward_train(bev_embed, img_metas,
                                                           gt_lane_labels, gt_lane_bboxes, gt_lane_masks)
             
-            losses_seg = self.loss_weighted_and_prefixed(losses_seg, prefix='map')
-            losses.update(losses_seg)
+            losses_seg = self.loss_weighted_and_prefixed(losses_seg, prefix='map')#计算分割任务的损失
+            losses.update(losses_seg) # 将分割任务的损失加到整体模型的损失中
 
         outs_motion = dict()
         # Forward Motion Head
@@ -189,7 +189,7 @@ class UniAD(UniADTrack):
                                                         gt_fut_traj, gt_fut_traj_mask, 
                                                         gt_sdc_fut_traj, gt_sdc_fut_traj_mask, 
                                                         outs_track=outs_track, outs_seg=outs_seg
-                                                    )
+                                                    )#计算运动预测任务损失
             losses_motion = ret_dict_motion["losses"]
             outs_motion = ret_dict_motion["outs_motion"]
             outs_motion['bev_pos'] = bev_pos
@@ -226,12 +226,12 @@ class UniAD(UniADTrack):
         for k,v in losses.items():
             losses[k] = torch.nan_to_num(v)
         return losses
-    
+    #损失加权与前缀，为每个损失项加上前缀并乘以权重
     def loss_weighted_and_prefixed(self, loss_dict, prefix=''):
         loss_factor = self.task_loss_weight[prefix]
         loss_dict = {f"{prefix}.{k}" : v*loss_factor for k, v in loss_dict.items()}
         return loss_dict
-
+    #测试前向传播
     def forward_test(self,
                      img=None,
                      img_metas=None,
@@ -350,7 +350,7 @@ class UniAD(UniADTrack):
 
         return result
 
-
+#清理结果中的不必要项
 def pop_elem_in_result(task_result:dict, pop_list:list=None):
     all_keys = list(task_result.keys())
     for k in all_keys:

@@ -240,12 +240,12 @@ class MotionHead(BaseMotionHead):
         num_groups = self.kmeans_anchors.shape[0]
 
         # extract the last frame of the track query
-        track_query = track_query[:, -1]
+        track_query = track_query[:, -1] #取最后一帧的query
         
         # encode the center point of the track query
         reference_points_track = self._extract_tracking_centers(
-            track_bbox_results, self.pc_range)
-        track_query_pos = self.boxes_query_embedding_layer(pos2posemb2d(reference_points_track.to(device)))  # B, A, D
+            track_bbox_results, self.pc_range) #提取目标中心点
+        track_query_pos = self.boxes_query_embedding_layer(pos2posemb2d(reference_points_track.to(device)))  # B, A, D  位置编码
         
         # construct the learnable query positional embedding
         # split and stack according to groups
@@ -297,7 +297,7 @@ class MotionHead(BaseMotionHead):
 
         outputs_traj_scores = []
         outputs_trajs = []
-
+        #Transformer 解码器
         inter_states, inter_references = self.motionformer(
             track_query,  # B, A_track, D
             lane_query,  # B, M, D
@@ -320,14 +320,14 @@ class MotionHead(BaseMotionHead):
             spatial_shapes=torch.tensor(
                 [[self.bev_h, self.bev_w]], device=device),
             level_start_index=torch.tensor([0], device=device))
-
-        for lvl in range(inter_states.shape[0]):
-            outputs_class = self.traj_cls_branches[lvl](inter_states[lvl])
-            tmp = self.traj_reg_branches[lvl](inter_states[lvl])
+        #用分类head/回归得到轨迹和分数
+        for lvl in range(inter_states.shape[0]):#遍历decoder各层
+            outputs_class = self.traj_cls_branches[lvl](inter_states[lvl])#分类
+            tmp = self.traj_reg_branches[lvl](inter_states[lvl])#回归
             tmp = self.unflatten_traj(tmp)
             
             # we use cumsum trick here to get the trajectory 
-            tmp[..., :2] = torch.cumsum(tmp[..., :2], dim=3)
+            tmp[..., :2] = torch.cumsum(tmp[..., :2], dim=3)#累加得到未来轨迹
 
             outputs_class = self.log_softmax(outputs_class.squeeze(3))
             outputs_traj_scores.append(outputs_class)
